@@ -1,3 +1,32 @@
+<?php
+require_once __DIR__ . '/../../../../config/conexao.php';
+
+$sql = "
+    SELECT
+        s.id_solicitacao,
+        s.id_usuario,
+        s.id_animal,
+        s.id_questionario,
+        s.status,
+        s.data_solicitacao,
+        u.nome AS nome_adotante,
+        u.email AS email_adotante,
+        u.foto_perfil,
+        a.nome AS nome_animal,
+        a.foto AS foto_animal
+    FROM solicitacoes_adocao s
+    INNER JOIN usuarios u
+        ON u.id_usuario = s.id_usuario
+    INNER JOIN animais a
+        ON a.id_animal = s.id_animal
+    ORDER BY s.data_solicitacao DESC
+";
+
+$stmt = $conexao->prepare($sql);
+$stmt->execute();
+$solicitacoes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
 <div class="solicitacao-pi-container">
 
     <div class="solicitacao-pi-header">
@@ -31,44 +60,58 @@
 
         </div>
 
-        <?php for ($i = 1; $i <= 5; $i++): ?>
+        <?php foreach ($solicitacoes as $solicitacao): ?>
 
-            <div class="solicitacao-pi-linha">
+            <?php
+            $status = strtolower($solicitacao['status']);
+
+            $fotoUsuario = !empty($solicitacao['foto_perfil'])
+                ? '/ConectaPet/' . ltrim($solicitacao['foto_perfil'], '/')
+                : '/ConectaPet/app/Views/assets/img/car.jpg';
+            ?>
+
+            <div class="solicitacao-pi-linha"
+                data-id="<?= (int) $solicitacao['id_solicitacao'] ?>"
+                data-questionario="<?= (int) $solicitacao['id_questionario'] ?>">
 
                 <div class="solicitacao-pi-usuario">
 
-                    <img src="../../assets/img/car.jpg">
+                    <img
+                        src="<?= htmlspecialchars($fotoUsuario) ?>"
+                        alt="Foto do adotante">
 
                     <div>
-                        <strong>Carlos Silva</strong>
-                        <small>carlos@email.com</small>
+                        <strong><?= htmlspecialchars($solicitacao['nome_adotante']) ?></strong>
+                        <small><?= htmlspecialchars($solicitacao['email_adotante']) ?></small>
                     </div>
 
                 </div>
 
-                <span>Thor</span>
+                <span><?= htmlspecialchars($solicitacao['nome_animal']) ?></span>
 
-                <span>08/06/2026</span>
+                <span>
+                    <?= date('d/m/Y', strtotime($solicitacao['data_solicitacao'])) ?>
+                </span>
 
-                <span class="solicitacao-pi-status pendente">
-                    Pendente
+                <span class="solicitacao-pi-status <?= htmlspecialchars($status) ?>">
+                    <?= htmlspecialchars($solicitacao['status']) ?>
                 </span>
 
                 <div class="acoes-mod">
 
-                    <button class="btn-acao-mod visualizar-mod" onclick="abrirModalAdocao()">
+                    <button type="button" class="btn-acao-mod visualizar-mod">
                         <i class="fas fa-eye"></i>
                     </button>
 
-                    <button class="btn-acao-mod" onclick="abrirModalQuestionario()">
+                    <button type="button" class="btn-acao-mod visualizar-questionario">
                         <i class="fas fa-clipboard-list"></i>
                     </button>
 
-                    <button class="btn-acao-mod aprovar-mod">
+                    <button type="button" class="btn-acao-mod aprovar-mod">
                         <i class="fas fa-check"></i>
                     </button>
 
-                    <button class="btn-acao-mod recusar-mod">
+                    <button type="button" class="btn-acao-mod recusar-mod">
                         <i class="fas fa-times"></i>
                     </button>
 
@@ -76,7 +119,12 @@
 
             </div>
 
-        <?php endfor; ?>
+        <?php endforeach; ?>
+
+        <?php if (empty($solicitacoes)): ?>
+            <p class="sem-solicitacoes">Nenhuma solicitação de adoção encontrada.</p>
+        <?php endif; ?>
+
 
     </div>
 

@@ -3,98 +3,71 @@
     <div class="modal-adocao-pi-box">
 
         <div class="modal-adocao-pi-topo">
-
             <h2>Detalhes da Solicitação</h2>
 
-            <button onclick="fecharModalAdocao()">
+            <button type="button" onclick="fecharModalAdocao()">
                 <i class="fas fa-times"></i>
             </button>
-
         </div>
 
         <div class="modal-adocao-pi-grid">
 
             <div class="modal-adocao-pi-card">
-
                 <h3>Adotante</h3>
 
                 <div class="modal-adocao-pi-user">
 
-                    <img src="../../assets/img/car.jpg">
+                    <img id="detalheFotoAdotante"
+                         src="/ConectaPet/app/Views/assets/img/car.jpg"
+                         alt="Foto do adotante">
 
                     <div>
-
-                        <p><strong>Carlos Silva</strong></p>
-
-                        <p>carlos@email.com</p>
-
-                        <p>(67) 99999-9999</p>
-
-                        <p>CPF: 123.456.789-00</p>
-
+                        <p><strong id="detalheNomeAdotante">Carregando...</strong></p>
+                        <p id="detalheEmailAdotante"></p>
+                        <p id="detalheTelefoneAdotante"></p>
+                        <p id="detalheCpfAdotante"></p>
                     </div>
 
                 </div>
-
             </div>
 
             <div class="modal-adocao-pi-card">
-
                 <h3>Endereço</h3>
-
-                <p>Rua das Flores, 120</p>
-
-                <p>Centro</p>
-
-                <p>Campo Grande - MS</p>
-
-                <p>CEP 79000-000</p>
-
+                <p>Endereço não informado no cadastro.</p>
             </div>
 
             <div class="modal-adocao-pi-card">
-
                 <h3>Animal Solicitado</h3>
 
                 <div class="modal-adocao-pi-animal">
 
-                    <img src="../../assets/img/dog-card.png">
+                    <img id="detalheFotoAnimal"
+                         src="/ConectaPet/app/Views/assets/img/dog-card.png"
+                         alt="Foto do animal">
 
                     <div>
-
-                        <p><strong>Thor</strong></p>
-
-                        <p>Cachorro</p>
-
-                        <p>2 anos</p>
-
+                        <p><strong id="detalheNomeAnimal"></strong></p>
+                        <p id="detalheTipoAnimal"></p>
+                        <p id="detalheIdadeAnimal"></p>
                     </div>
 
                 </div>
-
             </div>
 
             <div class="modal-adocao-pi-card">
-
                 <h3>Motivação</h3>
-
-                <p>
-                    Tenho uma casa ampla com quintal fechado,
-                    experiência com cães e disponibilidade para
-                    oferecer todos os cuidados necessários.
-                </p>
-
+                <p>Não há uma resposta de motivação cadastrada no questionário.</p>
             </div>
 
         </div>
 
         <div class="modal-adocao-pi-footer">
 
-            <button class="btn-recusar-pi">
+            <button type="button" class="btn-recusar-pi">
                 Recusar
             </button>
 
-            <button class="btn-aprovar-pi">
+            <button type="button" class="btn-aprovar-pi">
                 Aprovar
             </button>
 
@@ -104,6 +77,7 @@
 
 </div>
 
+
 <div class="modal-questionario" id="modalQuestionario">
 
     <div class="modal-questionario-box">
@@ -112,74 +86,46 @@
 
             <h2>Questionário do Adotante</h2>
 
-            <button onclick="fecharModalQuestionario()">
+            <button type="button" onclick="fecharModalQuestionario()">
                 <i class="fas fa-times"></i>
             </button>
 
         </div>
 
-
-        <!-- RESIDÊNCIA -->
-
         <div class="grupo-questionario">
-
             <h3>🏠 Residência</h3>
 
-            <p><strong>Tipo de moradia:</strong> Casa</p>
-
-            <p><strong>Situação do imóvel:</strong> Próprio</p>
-
-            <p><strong>Permite animais:</strong> Sim</p>
-
-            <p><strong>Estrutura:</strong> Quintal + Jardim</p>
-
+            <p><strong>Tipo de moradia:</strong> <span id="qTipoResidencia"></span></p>
+            <p><strong>Situação do imóvel:</strong> <span id="qSituacaoImovel"></span></p>
+            <p><strong>Possui animais:</strong> <span id="qPossuiAnimais"></span></p>
+            <p><strong>Permite animais:</strong> <span id="qPermiteAnimais"></span></p>
+            <p><strong>Estrutura:</strong> <span id="qEstrutura"></span></p>
         </div>
 
-
-        <!-- FAMÍLIA -->
-
         <div class="grupo-questionario">
-
             <h3>👨‍👩‍👧 Família</h3>
 
-            <p><strong>Pessoas na casa:</strong> 4 pessoas</p>
-
-            <p><strong>Há crianças:</strong> Sim (2 crianças)</p>
-
-            <p><strong>Todos concordam:</strong> Sim</p>
-
+            <p><strong>Pessoas na casa:</strong> <span id="qQuantidadePessoas"></span></p>
+            <p><strong>Há crianças:</strong> <span id="qCriancas"></span></p>
+            <p><strong>Quantidade de crianças:</strong> <span id="qNumeroCriancas"></span></p>
+            <p><strong>Todos concordam:</strong> <span id="qTodosConcordam"></span></p>
         </div>
 
-
-        <!-- EXPERIÊNCIA -->
-
         <div class="grupo-questionario">
-
             <h3>🐶 Experiência</h3>
 
-            <p><strong>Já teve animais:</strong> Sim</p>
-
-            <p><strong>Possui outros animais:</strong> Sim</p>
-
-            <p><strong>Quais:</strong> 2 gatos e 1 cachorro</p>
-
-            <p><strong>Vacinação:</strong> Todos vacinados e castrados</p>
-
+            <p><strong>Já teve animais:</strong> <span id="qTeveAnimais"></span></p>
+            <p><strong>Possui outros animais:</strong> <span id="qExperienciaPossuiAnimais"></span></p>
+            <p><strong>Quais:</strong> <span id="qDescricaoAnimais"></span></p>
+            <p><strong>Vacinação:</strong> <span id="qAnimaisVacinados"></span></p>
         </div>
 
-
-        <!-- ROTINA -->
-
         <div class="grupo-questionario">
-
             <h3>📅 Rotina</h3>
 
-            <p><strong>Tempo sozinho:</strong> 4 a 8 horas</p>
-
-            <p><strong>Responsável:</strong> Eu</p>
-
-            <p><strong>Condição financeira:</strong> Sim</p>
-
+            <p><strong>Tempo sozinho:</strong> <span id="qHorasSozinho"></span></p>
+            <p><strong>Responsável:</strong> <span id="qResponsavel"></span></p>
+            <p><strong>Condições financeiras:</strong> <span id="qCondicoes"></span></p>
         </div>
 
     </div>
