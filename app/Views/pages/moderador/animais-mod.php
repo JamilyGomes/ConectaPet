@@ -141,8 +141,14 @@ include './../../components/head/head2.php';
 
                         <div class="adm-animal-info">
 
+                            <?php
+                            $fotoAnimal = !empty($animal['foto'])
+                                ? '/ConectaPet/' . ltrim($animal['foto'], '/')
+                                : '/ConectaPet/app/Views/assets/img/dog-card.png';
+                            ?>
+
                             <img
-                                src="<?= !empty($animal['foto']) ? htmlspecialchars($animal['foto']) : '../../assets/img/dog-card.png' ?>"
+                                src="<?= htmlspecialchars($fotoAnimal) ?>"
                                 alt="<?= htmlspecialchars($animal['nome']) ?>">
 
                             <div>
@@ -270,39 +276,24 @@ include './../../components/head/head2.php';
                 </button>
 
             </div>
+
             <fieldset class="box-mod">
 
                 <legend>Informações da solicitação</legend>
 
-
-
                 <div class="grupo-formulario-mod">
 
-
                     <p>
-                        <strong>Data da solicitação:</strong>
-                        10/10/2025
+                        <strong>Data do cadastro:</strong>
+                        <span id="animalDataCadastro">Carregando...</span>
                     </p>
 
-
-
-                    <p>
-                        <strong>Data da última atualização:</strong>
-                        16/10/2025
-                    </p>
                     <p>
                         <strong>Status atual:</strong>
-
-                        <span class="status-mod aprovado-mod">
-                            Aprovado
-                        </span>
-
+                        <span id="animalStatus">Carregando...</span>
                     </p>
 
-
-
                 </div>
-
 
             </fieldset>
 
@@ -310,34 +301,42 @@ include './../../components/head/head2.php';
 
                 <legend>Dados do animal</legend>
 
-
                 <div class="perfil-info-mod">
-
 
                     <p>
                         <strong>Animal:</strong>
-                        Thor
+                        <span id="animalNome"></span>
                     </p>
-
 
                     <p>
                         <strong>Raça:</strong>
-                        Labrador
+                        <span id="animalRaca"></span>
                     </p>
-
 
                     <p>
                         <strong>Porte:</strong>
-                        Médio porte
+                        <span id="animalPorte"></span>
                     </p>
 
                     <p>
                         <strong>Responsável:</strong>
-                        Julia Souza
+                        <span id="animalResponsavel"></span>
+                    </p>
+
+                    <p>
+                        <strong>E-mail:</strong>
+                        <span id="animalEmail"></span>
+                    </p>
+
+                    <p>
+                        <strong>Telefone:</strong>
+                        <span id="animalTelefone"></span>
                     </p>
 
                 </div>
+
             </fieldset>
+
 
         </div>
 
@@ -365,154 +364,57 @@ include './../../components/head/head2.php';
                 </button>
             </div>
 
-            <div class="grupo-formulario-mod">
 
+            <div class="grupo-formulario-mod">
 
                 <h3>🐶 Dados do Animal</h3>
 
-
-
-                <p>
-                    <strong>Nome:</strong> Thor
-                </p>
-
-
-                <p>
-                    <strong>Raça:</strong> Labrador
-                </p>
-
-
-                <p>
-                    <strong>Tipo:</strong> Cachorro
-                </p>
-
-
-                <p>
-                    <strong>Gênero:</strong> Macho
-                </p>
-
-
-                <p>
-                    <strong>Vacinação:</strong> Vacinas em dia
-                </p>
-
-
-                <p>
-                    <strong>Peso:</strong> 11-23kg
-                </p>
-
-
-                <p>
-                    <strong>Castrado:</strong> Sim
-                </p>
+                <p><strong>Nome:</strong> <span id="qAnimalNome"></span></p>
+                <p><strong>Raça:</strong> <span id="qAnimalRaca"></span></p>
+                <p><strong>Tipo:</strong> <span id="qAnimalTipo"></span></p>
+                <p><strong>Gênero:</strong> <span id="qAnimalGenero"></span></p>
+                <p><strong>Vacinação:</strong> <span id="qAnimalVacinado"></span></p>
+                <p><strong>Peso:</strong> <span id="qAnimalPeso"></span></p>
+                <p><strong>Castrado:</strong> <span id="qAnimalCastrado"></span></p>
 
             </div>
 
             <div class="grupo-formulario-mod">
+
                 <h3>🐾 Comportamento</h3>
 
-                <p>
+                <p><strong>Interação com pessoas:</strong> <span id="qInteracao"></span></p>
+                <p><strong>Detalhes da interação:</strong> <span id="qDetalhesInteracao"></span></p>
+                <p><strong>Convive com outros animais:</strong> <span id="qConvivenciaAnimais"></span></p>
+                <p><strong>Espécies:</strong> <span id="qEspecies"></span></p>
+                <p><strong>Convive com crianças:</strong> <span id="qCriancas"></span></p>
+                <p><strong>Ambiente:</strong> <span id="qAmbiente"></span></p>
+                <p><strong>Cuidados especiais:</strong> <span id="qCuidadosEspeciais"></span></p>
+                <p><strong>Detalhes de saúde:</strong> <span id="qDetalhesSaude"></span></p>
 
-                    <strong>
-                        Interação com pessoas:
-                    </strong>
-
-                    Sociável e amigável
-
-                </p>
-
-                <p>
-
-                    <strong>
-                        Convive com outros animais:
-                    </strong>
-
-                    Sim
-
-                </p>
-                <p>
-
-                    <strong>
-                        Convive com crianças:
-                    </strong>
-
-                    Sim
-
-                </p>
-                <p>
-
-                    <strong>
-                        Ambiente:
-                    </strong>
-
-                    Casa com quintal
-
-                </p>
             </div>
 
             <div class="grupo-formulario-mod">
+
                 <h3>📜 Histórico</h3>
-                <p>
 
-                    <strong>
-                        Origem:
-                    </strong>
-
-                    Resgate
-
-                </p>
-
-
-
-                <p>
-
-                    <strong>
-                        Tempo com responsável:
-                    </strong>
-
-                    1 ano
-                </p>
-                <p>
-
-                    <strong>
-                        Motivo:
-                    </strong>
-
-                    Encontrado abandonado
-                </p>
+                <p><strong>Motivo da doação:</strong> <span id="qMotivoDoacao"></span></p>
+                <p><strong>Detalhes do motivo:</strong> <span id="qDetalhesMotivo"></span></p>
+                <p><strong>Como adquiriu:</strong> <span id="qComoAdquiriu"></span></p>
+                <p><strong>Detalhes da aquisição:</strong> <span id="qDetalhesAquisicao"></span></p>
+                <p><strong>Tempo com o animal:</strong> <span id="qTempoAnimal"></span></p>
 
             </div>
 
             <div class="grupo-formulario-mod">
-                <h3>🏥 Cuidados</h3>
-                <p>
 
-                    <strong>
-                        Veterinário:
-                    </strong>
+                <h3>🏥 Cuidados e Apoio</h3>
 
-                    Sim
+                <p><strong>Itens disponíveis:</strong> <span id="qItens"></span></p>
+                <p><strong>Possui veterinário:</strong> <span id="qVeterinario"></span></p>
+                <p><strong>Informações adicionais:</strong> <span id="qInfoAdicional"></span></p>
+                <p><strong>Atualizações:</strong> <span id="qAtualizacoes"></span></p>
 
-                </p>
-                <p>
-
-                    <strong>
-                        Problema de saúde:
-                    </strong>
-
-                    Não possui
-
-                </p>
-
-                <p>
-
-                    <strong>
-                        Observação:
-                    </strong>
-
-                    Animal saudável
-
-                </p>
             </div>
         </div>
     </div>

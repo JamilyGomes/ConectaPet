@@ -68,7 +68,7 @@ $publicacoes = $publicacoes ?? [];
                         <i class="fas fa-eye"></i>
                     </button>
 
-                    <button class="btn-acao-mod" onclick="abrirModalFormulario()">
+                    <button class="btn-acao-mod" onclick="abrirModalFormulario(this)">
                         <i class="fas fa-clipboard-list"></i>
                     </button>
 

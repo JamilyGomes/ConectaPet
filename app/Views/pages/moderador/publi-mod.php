@@ -117,178 +117,134 @@ include './../../components/head/head2.php';
 
     <!-- MODAL VISUALIZAR PUBLICAÇÃO -->
 
+
     <div class="modal-publicacao-mod" id="modalPublicacao">
 
         <div class="caixa-publicacao-mod">
 
             <div class="header-publicacao-mod">
-
                 <h2>Detalhes da publicação</h2>
-
                 <button id="fecharPublicacao">
                     <i class="fas fa-times"></i>
                 </button>
-
             </div>
 
-
-            <!-- FOTOS -->
-
             <fieldset class="box-mod">
-
                 <legend>Fotos do animal</legend>
 
                 <div class="fotos-animal-mod">
-
-                    <img src="./../../assets/img/dog-card.png">
-
-                    <img src="./../../assets/img/dog-card.png">
-
-                    <img src="./../../assets/img/dog-card.png">
-
+                    <img id="publicacaoFotoAnimal" src="./../../assets/img/dog-card.png" alt="Foto do animal">
                 </div>
-
             </fieldset>
 
-
-            <!-- DESCRIÇÃO -->
-
             <fieldset class="box-mod">
-
                 <legend>Informações do animal</legend>
 
                 <div class="descricao-animal-mod">
-
-                    <p>
-                        Olá! Estou buscando um novo lar amoroso para o Theo, um cachorro de 1 ano cheio de energia e muito carinhoso. Ele é saudável, brincalhão e adora correr, brincar e receber atenção. Theo gosta muito de interagir com as pessoas e é um ótimo companheiro para o dia a dia.
-                        <br><br>
-
-                        Ele está acostumado a conviver com pessoas e se adapta bem a um ambiente com carinho e cuidado.
-                        <br><br>
-
-                        O motivo da doação é que, no momento, não estamos conseguindo oferecer o tempo e a atenção que ele merece.
-                    </p>
-
+                    <p><strong>Nome:</strong> <span id="publicacaoNome">Não informado</span></p>
+                    <p><strong>Raça:</strong> <span id="publicacaoRaca">Não informado</span></p>
+                    <p><strong>Tipo:</strong> <span id="publicacaoTipo">Não informado</span></p>
+                    <p><strong>Idade:</strong> <span id="publicacaoIdade">Não informado</span></p>
+                    <p><strong>Gênero:</strong> <span id="publicacaoGenero">Não informado</span></p>
+                    <p><strong>Vacinação:</strong> <span id="publicacaoVacinado">Não informado</span></p>
+                    <p><strong>Peso:</strong> <span id="publicacaoPeso">Não informado</span></p>
+                    <p><strong>Castrado:</strong> <span id="publicacaoCastrado">Não informado</span></p>
+                    <p><strong>Descrição:</strong></p>
+                    <p id="publicacaoMensagem">Não informado</p>
                 </div>
-
             </fieldset>
 
-
-            <!-- PERFIL -->
-
             <fieldset class="box-mod">
-
                 <legend>Informações do perfil</legend>
 
                 <div class="perfil-mod">
 
                     <div class="perfil-foto-mod">
-
-                        <img src="./../../assets/img/ju.jpg">
-
+                        <img id="publicacaoFotoPerfil" src="./../../assets/img/car.jpg" alt="Foto do responsável">
                     </div>
 
                     <div class="perfil-info-mod">
-
-                        <p><strong>Nome:</strong> Julia Souza</p>
-
-                        <p><strong>Email:</strong> julia@email.com</p>
-
-                        <p><strong>Telefone:</strong> (63)99999-9999</p>
-
-                        <p><strong>Cidade:</strong> Campo Grande - MS</p>
-
+                        <p><strong>Nome:</strong> <span id="publicacaoAutor">Não informado</span></p>
+                        <p><strong>Email:</strong> <span id="publicacaoEmail">Não informado</span></p>
+                        <p><strong>Telefone:</strong> <span id="publicacaoTelefone">Não informado</span></p>
+                        <p><strong>Cidade:</strong> <span id="publicacaoLocalizacao">Não informado</span></p>
                     </div>
 
                 </div>
-
             </fieldset>
 
         </div>
     </div>
+
+
 
     <div class="modal-formulario-mod" id="modalFormulario">
 
         <div class="caixa-formulario-mod">
 
             <div class="header-formulario-mod">
-
                 <h2>Questionário da Publicação</h2>
 
                 <button onclick="fecharModalFormulario()">
                     <i class="fas fa-times"></i>
                 </button>
-
             </div>
-
-            <!-- DADOS DO PET -->
 
             <div class="grupo-formulario-mod">
 
                 <h3>🐶 Dados do Animal</h3>
 
-                <p><strong>Nome:</strong> Theo</p>
-                <p><strong>Raça:</strong> Vira-lata</p>
-                <p><strong>Tipo:</strong> Cachorro</p>
-                <p><strong>Gênero:</strong> Macho</p>
-                <p><strong>Vacinação:</strong> Vacinas em dia</p>
-                <p><strong>Peso:</strong> 11-23kg</p>
-                <p><strong>Castrado:</strong> Sim</p>
+                <p><strong>Nome:</strong> <span id="qPubNome">Não informado</span></p>
+                <p><strong>Raça:</strong> <span id="qPubRaca">Não informado</span></p>
+                <p><strong>Tipo:</strong> <span id="qPubTipo">Não informado</span></p>
+                <p><strong>Gênero:</strong> <span id="qPubGenero">Não informado</span></p>
+                <p><strong>Vacinação:</strong> <span id="qPubVacinado">Não informado</span></p>
+                <p><strong>Peso:</strong> <span id="qPubPeso">Não informado</span></p>
+                <p><strong>Castrado:</strong> <span id="qPubCastrado">Não informado</span></p>
 
             </div>
-
-
-            <!-- COMPORTAMENTO -->
 
             <div class="grupo-formulario-mod">
 
                 <h3>🐾 Comportamento</h3>
 
-                <p><strong>Interação com pessoas:</strong> Sociável e amigável</p>
-
-                <p><strong>Convive com outros animais:</strong> Sim, com todos</p>
-
-                <p><strong>Convive com crianças:</strong> Sim</p>
-
-                <p><strong>Ambiente:</strong> Casa com quintal</p>
-
-                <p><strong>Problemas de saúde:</strong> Não, saudável</p>
+                <p><strong>Interação com pessoas:</strong> <span id="qPubInteracao">Não informado</span></p>
+                <p><strong>Detalhes da interação:</strong> <span id="qPubDetalhesInteracao">Não informado</span></p>
+                <p><strong>Convive com outros animais:</strong> <span id="qPubConvivencia">Não informado</span></p>
+                <p><strong>Espécies:</strong> <span id="qPubEspecies">Não informado</span></p>
+                <p><strong>Convive com crianças:</strong> <span id="qPubCriancas">Não informado</span></p>
+                <p><strong>Ambiente:</strong> <span id="qPubAmbiente">Não informado</span></p>
+                <p><strong>Cuidados especiais:</strong> <span id="qPubCuidados">Não informado</span></p>
+                <p><strong>Problemas de saúde:</strong> <span id="qPubSaude">Não informado</span></p>
 
             </div>
-
-
-            <!-- HISTÓRICO -->
 
             <div class="grupo-formulario-mod">
 
                 <h3>📜 Histórico</h3>
 
-                <p><strong>Motivo da doação:</strong> Falta de tempo</p>
-
-                <p><strong>Como adquiriu:</strong> Resgate da rua</p>
-
-                <p><strong>Tempo com o animal:</strong> 1 a 3 anos</p>
+                <p><strong>Motivo da doação:</strong> <span id="qPubMotivo">Não informado</span></p>
+                <p><strong>Detalhes do motivo:</strong> <span id="qPubDetalhesMotivo">Não informado</span></p>
+                <p><strong>Como adquiriu:</strong> <span id="qPubAquisicao">Não informado</span></p>
+                <p><strong>Detalhes da aquisição:</strong> <span id="qPubDetalhesAquisicao">Não informado</span></p>
+                <p><strong>Tempo com o animal:</strong> <span id="qPubTempo">Não informado</span></p>
 
             </div>
-
-
-            <!-- COMPROMISSOS -->
 
             <div class="grupo-formulario-mod">
 
                 <h3>🏥 Cuidados e Compromissos</h3>
 
-                <p><strong>Itens fornecidos:</strong> Ração + Carteira vacinação</p>
-
-                <p><strong>Levou ao veterinário:</strong> Sim</p>
-
-                <p><strong>Aceita fornecer info adicional:</strong> Sim</p>
-
-                <p><strong>Quer atualizações:</strong> Sim</p>
+                <p><strong>Itens fornecidos:</strong> <span id="qPubItens">Não informado</span></p>
+                <p><strong>Levou ao veterinário:</strong> <span id="qPubVeterinario">Não informado</span></p>
+                <p><strong>Aceita fornecer informações adicionais:</strong> <span id="qPubInfoAdicional">Não informado</span></p>
+                <p><strong>Quer receber atualizações:</strong> <span id="qPubAtualizacoes">Não informado</span></p>
 
             </div>
+
         </div>
     </div>
+
 
     <script src="../../assets/js/mod/publi.js"></script>
 
