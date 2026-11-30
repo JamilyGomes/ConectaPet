@@ -39,12 +39,13 @@ if (!$usuario) {
 $sqlPosts = "SELECT
                 COUNT(*) AS total,
                 COUNT(*) FILTER (WHERE status = 'Aprovado') AS aprovados,
-                COUNT(*) FILTER (WHERE status = 'Recusado') AS rejeitados
+                COUNT(*) FILTER (WHERE status = 'Recusado') AS rejeitados,
+                COUNT(*) FILTER (WHERE status = 'Pendente') AS pendentes
              FROM animais";
 
 $consultaPosts = $conexao->query($sqlPosts);
 $posts = $consultaPosts->fetch(PDO::FETCH_ASSOC);
-$posts['tempo'] = '—';
+
 
 $titulo = "Perfil adm";
 include './../../components/head/head2.php';
@@ -157,9 +158,9 @@ include './../../components/head/head2.php';
                         <p>Publicações rejeitadas</p>
                     </div>
 
-                    <div class="box verde">
-                        <h4><?= $posts['tempo'] ?></h4>
-                        <p>Tempo médio</p>
+                    <div class="box amarelo">
+                        <h4><?= $posts['pendentes'] ?></h4>
+                        <p>Publicações pendentes</p>
                     </div>
 
                 </div>

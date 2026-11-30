@@ -46,11 +46,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         modalEditar.style.display = "none";
 
-        previewFoto.src = fotoOriginal;
-
-        inputFoto.value = "";
-
         formEditarPerfil.reset();
+
+        nome.value = perfilNome.textContent.trim();
+        telefone.value = perfilTelefone.textContent.trim();
+        email.value = perfilEmail.textContent.trim();
+
+        senha.value = "";
+        confirmarSenha.value = "";
 
     }
 
@@ -115,60 +118,60 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-// ALTERAR FOTO DIRETAMENTE PELA CÂMERA
-inputFoto.addEventListener("change", async function () {
+    // ALTERAR FOTO DIRETAMENTE PELA CÂMERA
+    inputFoto.addEventListener("change", async function () {
 
-    const arquivo = this.files[0];
+        const arquivo = this.files[0];
 
-    if (!arquivo) return;
+        if (!arquivo) return;
 
-    if (!arquivo.type.startsWith("image/")) {
-        alert("Selecione uma imagem válida.");
-        this.value = "";
-        return;
-    }
-
-    if (arquivo.size > 3 * 1024 * 1024) {
-        alert("A foto deve ter no máximo 3 MB.");
-        this.value = "";
-        return;
-    }
-
-    const dados = new FormData();
-    dados.append("foto", arquivo);
-
-    try {
-
-        const resposta = await fetch(
-            "../../../../verificacoes/user/atualizar-perfil.php",
-            {
-                method: "POST",
-                body: dados
-            }
-        );
-
-        const resultado = await resposta.json();
-
-        if (!resposta.ok || !resultado.sucesso) {
-            alert(resultado.erro || "Erro ao atualizar foto.");
+        if (!arquivo.type.startsWith("image/")) {
+            alert("Selecione uma imagem válida.");
+            this.value = "";
             return;
         }
 
-        previewFoto.src =
-            "/ConectaPet/" + resultado.usuario.foto + "?t=" + Date.now();
+        if (arquivo.size > 3 * 1024 * 1024) {
+            alert("A foto deve ter no máximo 3 MB.");
+            this.value = "";
+            return;
+        }
 
-        alert("Foto de perfil atualizada!");
+        const dados = new FormData();
+        dados.append("foto", arquivo);
 
-    } catch (erro) {
+        try {
 
-        console.error(erro);
-        alert("Erro ao salvar a foto.");
+            const resposta = await fetch(
+                "../../../../verificacoes/user/atualizar-perfil.php",
+                {
+                    method: "POST",
+                    body: dados
+                }
+            );
 
-    } finally {
-        this.value = "";
-    }
+            const resultado = await resposta.json();
 
-});
+            if (!resposta.ok || !resultado.sucesso) {
+                alert(resultado.erro || "Erro ao atualizar foto.");
+                return;
+            }
+
+            previewFoto.src =
+                "/ConectaPet/" + resultado.usuario.foto + "?t=" + Date.now();
+
+            alert("Foto de perfil atualizada!");
+
+        } catch (erro) {
+
+            console.error(erro);
+            alert("Erro ao salvar a foto.");
+
+        } finally {
+            this.value = "";
+        }
+
+    });
 
 
     // SALVAR PERFIL NO BANCO
@@ -192,10 +195,6 @@ inputFoto.addEventListener("change", async function () {
 
         dados.append("senha", senha.value);
         dados.append("confirmarSenha", confirmarSenha.value);
-
-        if (inputFoto.files[0]) {
-            dados.append("foto", inputFoto.files[0]);
-        }
 
         const botaoSalvar = formEditarPerfil.querySelector(
             'button[type="submit"]'

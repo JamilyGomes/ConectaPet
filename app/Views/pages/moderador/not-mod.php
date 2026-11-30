@@ -109,27 +109,17 @@ include './../../components/head/head2.php';
                     </a>
                 </div>
 
-                <div class="conteudo-detalhes">
+                <div class="conteudo-detalhes" id="conteudoDetalhes">
 
                     <div class="icone-detalhe">
-                        <i class="fas fa-user-plus"></i>
+                        <i class="fas fa-bell"></i>
                     </div>
 
-                    <h2>Novo usuário cadastrado</h2>
+                    <h2>Selecione uma notificação</h2>
 
                     <p>
-                        Maria Silva criou uma conta na plataforma e aguarda análise inicial.
+                        Clique em uma notificação ao lado para visualizar seus detalhes.
                     </p>
-
-                    <div class="info-extra">
-                        <span><strong>Tipo:</strong> Usuário</span>
-                        <span><strong>Data:</strong> Hoje às 14:20</span>
-                    </div>
-
-                    <div class="botoes">
-                        <button class="btn-voltar">Ver Perfil</button>
-                        <button class="btn-concluir">Aprovar</button>
-                    </div>
 
                 </div>
 

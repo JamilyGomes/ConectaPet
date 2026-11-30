@@ -1,4 +1,39 @@
 <?php
+session_start();
+
+if (
+    !isset($_SESSION['id_usuario']) ||
+    $_SESSION['tipo_usuario'] !== 'adm'
+) {
+    header('Location: ../user/login.php');
+    exit;
+}
+
+require_once __DIR__ . '/../../../../config/conexao.php';
+
+$idUsuario = $_SESSION['id_usuario'];
+
+// Busca as notificações destinadas ao administrador
+$sql = "SELECT
+            id_notificacao,
+            titulo,
+            mensagem,
+            tipo,
+            data_criacao,
+            lida
+        FROM notificacoes
+        WHERE id_usuario_destino = :id_usuario
+           OR id_usuario_destino IS NULL
+        ORDER BY data_criacao DESC";
+
+$consulta = $conexao->prepare($sql);
+
+$consulta->execute([
+    ':id_usuario' => $idUsuario
+]);
+
+$notificacoes = $consulta->fetchAll(PDO::FETCH_ASSOC);
+
 $titulo = "Notificações";
 include './../../components/head/head2.php';
 ?>
@@ -28,41 +63,48 @@ include './../../components/head/head2.php';
 
                 <div class="lista-cards">
 
-                    <div class="card-noti ativo">
-                        <i class="fas fa-user-plus"></i>
-                        <div>
-                            <h4>Novo usuário cadastrado</h4>
-                            <p>Maria entrou na plataforma.</p>
-                            <span>5 min atrás</span>
-                        </div>
-                    </div>
+                    <?php if (count($notificacoes) > 0): ?>
 
-                    <div class="card-noti">
-                        <i class="fas fa-paw"></i>
-                        <div>
-                            <h4>Novo animal publicado</h4>
-                            <p>Thor foi cadastrado.</p>
-                            <span>15 min atrás</span>
-                        </div>
-                    </div>
+                        <?php foreach ($notificacoes as $notificacao): ?>
 
-                    <div class="card-noti">
-                        <i class="fas fa-file-alt"></i>
-                        <div>
-                            <h4>Nova publicação</h4>
-                            <p>Post aguardando revisão.</p>
-                            <span>30 min atrás</span>
-                        </div>
-                    </div>
+                            <?php
+                            $icone = match ($notificacao['tipo']) {
+                                'Usuários' => 'fa-user-plus',
+                                'Animais' => 'fa-paw',
+                                'Publicações' => 'fa-file-alt',
+                                default => 'fa-cog'
+                            };
+                            ?>
 
-                    <div class="card-noti">
-                        <i class="fas fa-cog"></i>
-                        <div>
-                            <h4>Sistema atualizado</h4>
-                            <p>Backup concluído com sucesso.</p>
-                            <span>Hoje</span>
-                        </div>
-                    </div>
+                            <div
+                                class="card-noti <?= !$notificacao['lida'] ? 'ativo' : '' ?>"
+                                data-id="<?= $notificacao['id_notificacao'] ?>"
+                                data-tipo="<?= htmlspecialchars($notificacao['tipo']) ?>"
+                                data-lida="<?= $notificacao['lida'] ? '1' : '0' ?>">
+
+                                <i class="fas <?= $icone ?>"></i>
+
+                                <div>
+                                    <h4><?= htmlspecialchars($notificacao['titulo']) ?></h4>
+
+                                    <p><?= htmlspecialchars($notificacao['mensagem']) ?></p>
+
+                                    <span>
+                                        <?= date('d/m/Y H:i', strtotime($notificacao['data_criacao'])) ?>
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <p class="sem-notificacoes">
+                            Nenhuma notificação encontrada.
+                        </p>
+
+                    <?php endif; ?>
 
                 </div>
 
@@ -75,27 +117,17 @@ include './../../components/head/head2.php';
                     <h3>Detalhes</h3>
                 </div>
 
-                <div class="conteudo-detalhes">
+                <div class="conteudo-detalhes" id="conteudoDetalhes">
 
                     <div class="icone-detalhe">
-                        <i class="fas fa-user-plus"></i>
+                        <i class="fas fa-bell"></i>
                     </div>
 
-                    <h2>Novo usuário cadastrado</h2>
+                    <h2>Selecione uma notificação</h2>
 
                     <p>
-                        Maria Silva criou uma conta na plataforma e aguarda análise inicial.
+                        Clique em uma notificação ao lado para visualizar seus detalhes.
                     </p>
-
-                    <div class="info-extra">
-                        <span><strong>Tipo:</strong> Usuário</span>
-                        <span><strong>Data:</strong> Hoje às 14:20</span>
-                    </div>
-
-                    <div class="botoes">
-                        <button class="btn-voltar">Ver Perfil</button>
-                        <button class="btn-concluir">Aprovar</button>
-                    </div>
 
                 </div>
 
@@ -106,5 +138,5 @@ include './../../components/head/head2.php';
     </div>
 
     <script src="./../../assets/js/adm/notificacoes.js" defer></script>
-    
+
 </body>

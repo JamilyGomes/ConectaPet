@@ -72,13 +72,14 @@ try {
     if ($status === 'Recusado') {
 
         $sql = "
-            UPDATE animais
-            SET
-                status = :status,
-                motivo_recusa = :motivo,
-                observacao_recusa = :observacao
-            WHERE id_animal = :id_animal
-        ";
+        UPDATE animais
+        SET
+            status = :status,
+            motivo_recusa = :motivo,
+            observacao_recusa = :observacao,
+            data_analise = CURRENT_TIMESTAMP
+        WHERE id_animal = :id_animal
+    ";
 
         $consulta = $conexao->prepare($sql);
 
@@ -88,17 +89,17 @@ try {
             ':observacao' => $observacao,
             ':id_animal' => $id_animal
         ]);
-
     } else {
 
         $sql = "
-            UPDATE animais
-            SET
-                status = :status,
-                motivo_recusa = NULL,
-                observacao_recusa = NULL
-            WHERE id_animal = :id_animal
-        ";
+        UPDATE animais
+        SET
+            status = :status,
+            motivo_recusa = NULL,
+            observacao_recusa = NULL,
+            data_analise = CURRENT_TIMESTAMP
+        WHERE id_animal = :id_animal
+    ";
 
         $consulta = $conexao->prepare($sql);
 
@@ -112,7 +113,6 @@ try {
         'sucesso' => true,
         'mensagem' => 'Status atualizado.'
     ]);
-
 } catch (PDOException $erro) {
 
     http_response_code(500);
