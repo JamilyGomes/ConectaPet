@@ -12,6 +12,89 @@ if (!isset($_SESSION['id_usuario']) || $_SESSION['tipo_usuario'] !== 'adm') {
 
 $titulo = 'Conta';
 
+// Verifica se o formulário de edição foi enviado
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['editId'])) {
+
+    $id = filter_input(INPUT_POST, 'editId', FILTER_VALIDATE_INT);
+    $nome = trim($_POST['editNome'] ?? '');
+    $email = trim($_POST['editEmail'] ?? '');
+    $telefone = preg_replace('/\D/', '', $_POST['editTelefone'] ?? '');
+
+    if (!$id || empty($nome) || empty($email) || empty($telefone)) {
+
+        $_SESSION['mensagem_contas'] = 'Preencha todos os campos corretamente.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $_SESSION['mensagem_contas'] = 'Digite um e-mail válido.';
+    } elseif (strlen($telefone) < 10 || strlen($telefone) > 11) {
+
+        $_SESSION['mensagem_contas'] = 'Telefone inválido.';
+    } else {
+
+        try {
+
+            // Verifica se o e-mail pertence a outra conta
+            $consulta = $conexao->prepare(
+                "SELECT id_usuario
+                 FROM usuarios
+                 WHERE email = :email
+                 AND id_usuario <> :id"
+            );
+
+            $consulta->execute([
+                ':email' => $email,
+                ':id' => $id
+            ]);
+
+            if ($consulta->fetch(PDO::FETCH_ASSOC)) {
+
+                $_SESSION['mensagem_contas'] = 'Este e-mail já está cadastrado.';
+            } else {
+
+                $sql = "UPDATE usuarios
+                        SET nome = :nome,
+                            email = :email,
+                            telefone = :telefone
+                        WHERE id_usuario = :id
+                        AND tipo_usuario = 'mod'";
+
+                $atualizar = $conexao->prepare($sql);
+
+                $atualizar->execute([
+                    ':nome' => $nome,
+                    ':email' => $email,
+                    ':telefone' => $telefone,
+                    ':id' => $id
+                ]);
+
+                // Registra a edição no histórico
+                $sqlHistorico = "INSERT INTO historico_contas
+                 (id_usuario, id_administrador, acao, descricao)
+                 VALUES
+                 (:id_usuario, :id_administrador, :acao, :descricao)";
+
+                $historico = $conexao->prepare($sqlHistorico);
+
+                $historico->execute([
+                    ':id_usuario' => $id,
+                    ':id_administrador' => $_SESSION['id_usuario'],
+                    ':acao' => 'Edição',
+                    ':descricao' => 'Dados da conta do moderador atualizados pelo administrador.'
+                ]);
+
+                $_SESSION['mensagem_contas'] = 'Moderador atualizado com sucesso!';
+            }
+        } catch (PDOException $erro) {
+
+            $_SESSION['mensagem_contas'] = 'Erro ao atualizar os dados do moderador.';
+        }
+    }
+
+    header('Location: /ConectaPet/app/Views/pages/adm/contas.php?tipo=moderadores');
+    exit;
+}
+
+
 // Verifica se o formulário de criação foi enviado
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nome'])) {
 
@@ -73,12 +156,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nome'])) {
 
                 $inserir = $conexao->prepare($sql);
 
+                // Cadastra o moderador e registra no histórico
+                $sql = "INSERT INTO usuarios
+        (nome, cpf, telefone, email, senha, tipo_usuario, data_cadastro)
+        VALUES
+        (:nome, :cpf, :telefone, :email, :senha, 'mod', CURRENT_TIMESTAMP)
+        RETURNING id_usuario";
+
+                $inserir = $conexao->prepare($sql);
+
                 $inserir->execute([
                     ':nome' => $nome,
                     ':cpf' => $cpf,
                     ':telefone' => $telefone,
                     ':email' => $email,
                     ':senha' => $senhaHash
+                ]);
+
+                $idModerador = $inserir->fetchColumn();
+
+                // Registra a criação no histórico
+                $sqlHistorico = "INSERT INTO historico_contas
+                 (id_usuario, id_administrador, acao, descricao)
+                 VALUES
+                 (:id_usuario, :id_administrador, :acao, :descricao)";
+
+                $historico = $conexao->prepare($sqlHistorico);
+
+                $historico->execute([
+                    ':id_usuario' => $idModerador,
+                    ':id_administrador' => $_SESSION['id_usuario'],
+                    ':acao' => 'Criação',
+                    ':descricao' => 'Conta de moderador criada pelo administrador.'
                 ]);
 
                 $_SESSION['mensagem_contas'] = 'Moderador cadastrado com sucesso!';
@@ -179,12 +288,13 @@ include './../../components/head/head2.php';
 
         // Busca as contas cadastradas no banco
         $sql = "SELECT
-            id_usuario AS id,
-            nome,
-            TO_CHAR(data_cadastro, 'DD/MM/YYYY') AS data,
-            'Ativo' AS status,
-            email,
-            telefone
+        id_usuario AS id,
+        nome,
+        foto_perfil,
+        TO_CHAR(data_cadastro, 'DD/MM/YYYY') AS data,
+        status_conta AS status,
+        email,
+        telefone
         FROM usuarios
         WHERE tipo_usuario = :tipo
         ORDER BY id_usuario DESC";
@@ -306,6 +416,7 @@ include './../../components/head/head2.php';
 
                 <input
                     type="hidden"
+                    name="editId"
                     id="editId">
 
                 <div class="campo">

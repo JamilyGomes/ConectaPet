@@ -23,8 +23,24 @@ $acoes = $acoes ?? []; // 👈 NOVO
                 <span><?= $u['id'] ?></span>
 
                 <div class="user">
-                    <div class="avatar"></div>
-                    <?= $u['nome'] ?>
+
+                    <?php if (!empty($u['foto_perfil'])): ?>
+
+                        <img
+                            src="/ConectaPet/<?= htmlspecialchars($u['foto_perfil']) ?>"
+                            alt="Foto de <?= htmlspecialchars($u['nome']) ?>"
+                            class="avatar">
+
+                    <?php else: ?>
+
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+
+                    <?php endif; ?>
+
+                    <?= htmlspecialchars($u['nome']) ?>
+
                 </div>
 
                 <span><?= $u['data'] ?></span>

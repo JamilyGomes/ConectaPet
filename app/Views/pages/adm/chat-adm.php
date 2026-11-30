@@ -20,6 +20,7 @@ $sql = "SELECT
             c.id_conversa,
             u.id_usuario,
             u.nome,
+            u.foto_perfil,
             MAX(m.data_envio) AS ultima_mensagem
         FROM conversas c
         INNER JOIN usuarios u
@@ -27,7 +28,7 @@ $sql = "SELECT
         LEFT JOIN mensagens_chat m
             ON m.id_conversa = c.id_conversa
         WHERE c.id_adm = :id_adm
-        GROUP BY c.id_conversa, u.id_usuario, u.nome
+        GROUP BY c.id_conversa, u.id_usuario, u.nome, u.foto_perfil
         ORDER BY ultima_mensagem DESC NULLS LAST";
 
 $consulta = $conexao->prepare($sql);
@@ -70,7 +71,18 @@ include './../../components/head/head2.php';
                                 class="item-moderador"
                                 data-id="<?= (int)$mod['id_usuario'] ?>">
 
-                                <i class="fas fa-user-circle"></i>
+                                <?php if (!empty($mod['foto_perfil'])): ?>
+
+                                    <img
+                                        src="/ConectaPet/<?= htmlspecialchars($mod['foto_perfil']) ?>"
+                                        alt="Foto de <?= htmlspecialchars($mod['nome']) ?>"
+                                        class="foto-moderador-chat">
+
+                                <?php else: ?>
+
+                                    <i class="fas fa-user-circle"></i>
+
+                                <?php endif; ?>
 
                                 <?= htmlspecialchars($mod['nome']) ?>
 

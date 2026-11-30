@@ -118,3 +118,58 @@ textarea:focus {
   align-items: center;
   margin-top: 30px;
 }
+
+/* Mensagem de retorno do gerenciamento de contas */
+.mensagem-contas {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    padding: 12px 20px;
+    margin: 15px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Foto de perfil na tabela de contas */
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #e5e5e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.avatar i {
+    color: #777;
+    font-size: 18px;
+}
+
+/* Fotos e ícones dos moderadores no chat */
+
+.foto-moderador-chat,
+.item-moderador > i {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.item-moderador > i {
+    font-size: 42px;
+}

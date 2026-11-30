@@ -30,11 +30,36 @@ if (!$idMod || $mensagem === '') {
 
 try {
 
-    // Verifica se existe uma conversa entre o administrador e o moderador
+    // Verifica se o destinatário é um moderador
+    $sql = "SELECT id_usuario
+        FROM usuarios
+        WHERE id_usuario = :id
+        AND tipo_usuario = 'mod'";
+
+    $consulta = $conexao->prepare($sql);
+    $consulta->execute(['id' => $idMod]);
+
+    if (!$consulta->fetchColumn()) {
+        throw new Exception('Moderador não encontrado.');
+    }
+
+    // Cria a conversa caso ainda não exista
+    $sql = "INSERT INTO conversas (id_adm, id_mod)
+        VALUES (:id_adm, :id_mod)
+        ON CONFLICT (id_adm, id_mod) DO NOTHING";
+
+    $consulta = $conexao->prepare($sql);
+
+    $consulta->execute([
+        'id_adm' => $idAdm,
+        'id_mod' => $idMod
+    ]);
+
+    // Busca o ID da conversa
     $sql = "SELECT id_conversa
-            FROM conversas
-            WHERE id_adm = :id_adm
-              AND id_mod = :id_mod";
+        FROM conversas
+        WHERE id_adm = :id_adm
+        AND id_mod = :id_mod";
 
     $consulta = $conexao->prepare($sql);
 
@@ -44,10 +69,6 @@ try {
     ]);
 
     $idConversa = $consulta->fetchColumn();
-
-    if (!$idConversa) {
-        throw new Exception('Conversa não encontrada.');
-    }
 
     // Salva a resposta do administrador
     $sql = "INSERT INTO mensagens_chat
@@ -68,7 +89,6 @@ try {
         'sucesso' => true,
         'mensagem' => 'Resposta enviada!'
     ]);
-
 } catch (Exception $erro) {
 
     echo json_encode([

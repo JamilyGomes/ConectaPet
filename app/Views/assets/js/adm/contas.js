@@ -139,23 +139,26 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // modal msg 
+    // modal mensagem
+
+    let idModeradorSelecionado = null;
+
     document.querySelectorAll(".btn-acao.mensagem").forEach(function (botao) {
         botao.addEventListener("click", function () {
+
             const nome = this.dataset.nome;
 
+            idModeradorSelecionado = this.dataset.id;
+
             document.getElementById("nomeUsuario").textContent = nome;
+
             abrir(modalMsg);
 
             document.getElementById("mensagemTexto").value = "";
         });
     });
 
-    const fecharMensagem = document.getElementById("fecharMensagem");
-
-    fecharMensagem?.addEventListener("click", function () {
-        fechar(modalMsg);
-    });
+    // Enviar mensagem para o moderador
 
     const formMensagem = document.getElementById("formMensagem");
 
@@ -169,12 +172,32 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        alert("Mensagem enviada com sucesso!");
-        fechar(modalMsg);
+        const dados = new FormData();
+
+        dados.append("id_mod", idModeradorSelecionado);
+        dados.append("mensagem", mensagem);
+
+        fetch("../../../../verificacoes/adm/enviar-mensagem-chat-adm.php", {
+            method: "POST",
+            body: dados
+        })
+            .then(response => response.json())
+            .then(resultado => {
+                if (!resultado.sucesso) {
+                    alert(resultado.mensagem);
+                    return;
+                }
+
+                alert("Mensagem enviada com sucesso!");
+                fechar(modalMsg);
+            })
+            .catch(erro => {
+                console.error("Erro ao enviar mensagem:", erro);
+                alert("Erro ao conectar com o servidor.");
+            });
     });
 
-
-    // modal historico 
+    // Modal histórico integrado ao banco de dados
 
     const fecharHistorico = document.getElementById("fecharHistorico");
 
@@ -183,7 +206,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     document.querySelectorAll(".btn-acao.historico").forEach(function (botao) {
+
         botao.addEventListener("click", function () {
+
             const id = this.dataset.id;
             const nome = this.dataset.nome;
 
@@ -191,63 +216,118 @@ document.addEventListener("DOMContentLoaded", function () {
 
             abrir(modalHist);
 
-            const historico = [
-                {
-                    acao: "Criação",
-                    descricao: "Conta criada no sistema",
-                    data: "15/01/2025"
-                },
-                {
-                    acao: "Edição",
-                    descricao: "Dados da conta atualizados",
-                    data: "20/01/2025"
-                }
-            ];
-
             const conteudo = document.getElementById("conteudoHistorico");
-            conteudo.innerHTML = "";
 
-            historico.forEach(function (item) {
-                const linha = document.createElement("div");
-                linha.classList.add("linha");
+            conteudo.innerHTML = "<p>Carregando histórico...</p>";
 
-                linha.innerHTML = `
-                    <strong>${item.acao}</strong>
-                    <p>${item.descricao}</p>
-                    <small>${item.data}</small>
-                `;
+            fetch("../../../../verificacoes/adm/buscar-historico-conta.php?id_usuario=" + id)
 
-                conteudo.appendChild(linha);
-            });
+                .then(response => response.json())
+
+                .then(resultado => {
+
+                    conteudo.innerHTML = "";
+
+                    if (!resultado.sucesso) {
+                        conteudo.innerHTML = "<p>Não foi possível carregar o histórico.</p>";
+                        return;
+                    }
+
+                    if (resultado.historico.length === 0) {
+                        conteudo.innerHTML = "<p>Nenhuma atividade registrada para esta conta.</p>";
+                        return;
+                    }
+
+                    resultado.historico.forEach(function (item) {
+
+                        const linha = document.createElement("div");
+                        linha.classList.add("linha");
+
+                        const acao = document.createElement("strong");
+                        acao.textContent = item.acao;
+
+                        const descricao = document.createElement("p");
+                        descricao.textContent = item.descricao;
+
+                        const data = document.createElement("small");
+                        data.textContent = item.data;
+
+                        linha.appendChild(acao);
+                        linha.appendChild(descricao);
+                        linha.appendChild(data);
+
+                        conteudo.appendChild(linha);
+
+                    });
+
+                })
+
+                .catch(erro => {
+                    console.error("Erro ao buscar histórico:", erro);
+                    conteudo.innerHTML = "<p>Erro ao conectar com o servidor.</p>";
+                });
+
         });
+
     });
 
 
-    // suspender e reativar conta 
+    // Suspender e reativar conta no banco de dados
 
     document.querySelectorAll(".btn-acao.suspender").forEach(function (botao) {
+
         botao.addEventListener("click", function () {
+
             const linha = this.closest(".linha");
             const status = linha.querySelector(".status");
             const icone = this.querySelector("i");
 
-            if (status.classList.contains("ativo")) {
-                status.classList.remove("ativo");
-                status.classList.add("suspenso");
-                status.textContent = "Suspenso";
+            const dados = new FormData();
+            dados.append("id_usuario", this.dataset.id);
 
-                icone.classList.remove("fa-lock");
-                icone.classList.add("fa-lock-open");
+            fetch("../../../../verificacoes/adm/atualizar-status-conta.php", {
+                method: "POST",
+                body: dados
+            })
 
-            } else {
-                status.classList.remove("suspenso");
-                status.classList.add("ativo");
-                status.textContent = "Ativo";
+                .then(response => response.json())
 
-                icone.classList.remove("fa-lock-open");
-                icone.classList.add("fa-lock");
-            }
+                .then(resultado => {
+
+                    if (!resultado.sucesso) {
+                        alert("Não foi possível atualizar o status da conta.");
+                        return;
+                    }
+
+                    if (resultado.status === "Suspenso") {
+
+                        status.classList.remove("ativo");
+                        status.classList.add("suspenso");
+                        status.textContent = "Suspenso";
+
+                        icone.classList.remove("fa-lock");
+                        icone.classList.add("fa-lock-open");
+
+                    } else {
+
+                        status.classList.remove("suspenso");
+                        status.classList.add("ativo");
+                        status.textContent = "Ativo";
+
+                        icone.classList.remove("fa-lock-open");
+                        icone.classList.add("fa-lock");
+
+                    }
+
+                })
+
+                .catch(erro => {
+                    console.error("Erro ao atualizar conta:", erro);
+                    alert("Erro ao comunicar com o servidor.");
+                });
+
         });
+
     });
 
 
