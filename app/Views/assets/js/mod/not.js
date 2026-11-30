@@ -1,107 +1,86 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ELEMENTOS DA PÁGINA
     const notificacoes = document.querySelectorAll(".card-noti");
     const filtro = document.querySelector(".filtro");
 
     const iconeDetalhe = document.querySelector(".icone-detalhe i");
-    const tituloDetalhe = document.querySelector(".painel-detalhes h2");
-    const textoDetalhe = document.querySelector(".painel-detalhes p");
-    const informacoes = document.querySelectorAll(".info-extra span");
+    const tituloDetalhe = document.querySelector(".conteudo-detalhes h2");
+    const textoDetalhe = document.querySelector(".conteudo-detalhes > p");
+    const tipoDetalhe = document.querySelector(".info-extra span:first-child");
+    const dataDetalhe = document.querySelector(".info-extra span:last-child");
 
-    // DADOS DAS NOTIFICAÇÕES
-    const detalhes = [
-        {
-            tipo: "Usuário",
-            titulo: "Novo usuário cadastrado",
-            texto: "Maria Silva criou uma conta na plataforma e aguarda análise inicial.",
-            data: "Hoje às 14:20"
-        },
-        {
-            tipo: "Animais",
-            titulo: "Novo animal publicado",
-            texto: "Thor foi cadastrado na plataforma e está disponível para adoção.",
-            data: "Hoje às 14:10"
-        },
-        {
-            tipo: "Publicações",
-            titulo: "Nova publicação",
-            texto: "Uma nova publicação foi enviada e está aguardando revisão.",
-            data: "Hoje às 13:55"
-        },
-        {
-            tipo: "Sistema",
-            titulo: "Sistema atualizado",
-            texto: "O backup do sistema foi concluído com sucesso.",
-            data: "Hoje"
-        }
-    ];
+    // Selecionar notificação
+    notificacoes.forEach(function (notificacao) {
 
-    // ÍCONES DAS NOTIFICAÇÕES
-    const icones = [
-        "fa-user-plus",
-        "fa-paw",
-        "fa-file-alt",
-        "fa-cog"
-    ];
+        notificacao.addEventListener("click", async function () {
 
-    // SELECIONAR NOTIFICAÇÃO
-    notificacoes.forEach(function (card, index) {
-
-        card.addEventListener("click", function () {
-
-            // Remove a seleção anterior
-            notificacoes.forEach(function (item) {
-                item.classList.remove("ativo");
+            notificacoes.forEach(function (card) {
+                card.classList.remove("ativo");
             });
 
-            // Destaca a notificação clicada
-            card.classList.add("ativo");
+            notificacao.classList.add("ativo");
 
-            // Atualiza o painel de detalhes
-            const detalhe = detalhes[index];
+            const icone = notificacao.querySelector("i").className;
+            const titulo = notificacao.querySelector("h4").textContent;
+            const texto = notificacao.querySelector("p").textContent;
+            const data = notificacao.querySelector("span").textContent;
+            const tipo = notificacao.dataset.tipo;
+            
+            // Marcar notificação como lida no banco
+            if (notificacao.dataset.lida === "0") {
 
-            tituloDetalhe.textContent = detalhe.titulo;
-            textoDetalhe.textContent = detalhe.texto;
+                const dados = new FormData();
+                dados.append("id_notificacao", notificacao.dataset.id);
 
-            iconeDetalhe.className = "fas " + icones[index];
+                try {
+                    const resposta = await fetch(
+                        "../../../../verificacoes/mod/marcar-notificacao-lida.php",
+                        {
+                            method: "POST",
+                            body: dados
+                        }
+                    );
 
-            informacoes[0].textContent = detalhe.tipo;
-            informacoes[1].textContent = detalhe.data;
+                    const resultado = await resposta.json();
+
+                    if (resposta.ok && resultado.sucesso) {
+                        notificacao.dataset.lida = "1";
+                    }
+
+                } catch (erro) {
+                    console.error("Erro ao marcar notificação como lida:", erro);
+                }
+            }
+
+            // Atualizar detalhes
+            iconeDetalhe.className = icone;
+            tituloDetalhe.textContent = titulo;
+            textoDetalhe.textContent = texto;
+
+            tipoDetalhe.textContent = "Tipo: " + tipo;
+            dataDetalhe.textContent = "Data: " + data;
 
         });
 
     });
 
-    // FILTRAR NOTIFICAÇÕES
+    // Filtrar notificações
     filtro.addEventListener("change", function () {
 
-        const categoria = filtro.value;
+        const categoriaSelecionada = filtro.value;
 
-        notificacoes.forEach(function (card) {
+        notificacoes.forEach(function (notificacao) {
 
-            const icone = card.querySelector("i");
+            const categoria = notificacao.dataset.tipo;
 
-            let mostrar = false;
-
-            if (categoria === "Todas") {
-                mostrar = true;
-            } 
-            else if (categoria === "Usuários" && icone.classList.contains("fa-user-plus")) {
-                mostrar = true;
-            } 
-            else if (categoria === "Animais" && icone.classList.contains("fa-paw")) {
-                mostrar = true;
-            } 
-            else if (categoria === "Publicações" && icone.classList.contains("fa-file-alt")) {
-                mostrar = true;
-            } 
-            else if (categoria === "Sistema" && icone.classList.contains("fa-cog")) {
-                mostrar = true;
+            if (
+                categoriaSelecionada === "Todas" ||
+                categoriaSelecionada === categoria
+            ) {
+                notificacao.style.display = "flex";
+            } else {
+                notificacao.style.display = "none";
             }
-
-            card.style.display = mostrar ? "flex" : "none";
 
         });
 

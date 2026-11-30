@@ -1,5 +1,31 @@
 <?php
+session_start();
+
 $titulo = "Notificações";
+
+if (
+    !isset($_SESSION['id_usuario']) ||
+    !in_array($_SESSION['tipo_usuario'], ['mod', 'adm'])
+) {
+    header('Location: ../user/login.php');
+    exit;
+}
+
+require_once __DIR__ . '/../../../../config/conexao.php';
+
+$idUsuario = $_SESSION['id_usuario'];
+
+$sql = "SELECT *
+        FROM notificacoes
+        WHERE id_usuario_destino = :id_usuario
+           OR id_usuario_destino IS NULL
+        ORDER BY data_criacao DESC";
+
+$consulta = $conexao->prepare($sql);
+$consulta->execute(['id_usuario' => $idUsuario]);
+
+$notificacoes = $consulta->fetchAll(PDO::FETCH_ASSOC);
+
 include './../../components/head/head2.php';
 ?>
 
@@ -7,7 +33,7 @@ include './../../components/head/head2.php';
     <?php
     include './../../components/nav/nav-mod/side-mod.php';
     ?>
-    
+
     <div class="main-content">
 
         <div class="notificacoes-container">
@@ -29,41 +55,43 @@ include './../../components/head/head2.php';
 
                 <div class="lista-cards">
 
-                    <div class="card-noti ativo">
-                        <i class="fas fa-user-plus"></i>
-                        <div>
-                            <h4>Novo usuário cadastrado</h4>
-                            <p>Maria entrou na plataforma.</p>
-                            <span>5 min atrás</span>
-                        </div>
-                    </div>
+                    <?php foreach ($notificacoes as $notificacao): ?>
 
-                    <div class="card-noti">
-                        <i class="fas fa-paw"></i>
-                        <div>
-                            <h4>Novo animal publicado</h4>
-                            <p>Thor foi cadastrado.</p>
-                            <span>15 min atrás</span>
-                        </div>
-                    </div>
+                        <?php
+                        $icones = [
+                            'Usuários' => 'fas fa-user-plus',
+                            'Animais' => 'fas fa-paw',
+                            'Publicações' => 'fas fa-file-alt',
+                            'Sistema' => 'fas fa-cog'
+                        ];
 
-                    <div class="card-noti">
-                        <i class="fas fa-file-alt"></i>
-                        <div>
-                            <h4>Nova publicação</h4>
-                            <p>Post aguardando revisão.</p>
-                            <span>30 min atrás</span>
-                        </div>
-                    </div>
+                        $icone = $icones[$notificacao['tipo']] ?? 'fas fa-bell';
+                        ?>
 
-                    <div class="card-noti">
-                        <i class="fas fa-cog"></i>
-                        <div>
-                            <h4>Sistema atualizado</h4>
-                            <p>Backup concluído com sucesso.</p>
-                            <span>Hoje</span>
+                        <div class="card-noti"
+                            data-id="<?= (int)$notificacao['id_notificacao'] ?>"
+                            data-tipo="<?= htmlspecialchars($notificacao['tipo']) ?>"
+                            data-lida="<?= $notificacao['lida'] ? '1' : '0' ?>">
+
+                            <i class="<?= $icone ?>"></i>
+
+                            <div>
+                                <h4><?= htmlspecialchars($notificacao['titulo']) ?></h4>
+
+                                <p><?= htmlspecialchars($notificacao['mensagem']) ?></p>
+
+                                <span>
+                                    <?= date('d/m/Y H:i', strtotime($notificacao['data_criacao'])) ?>
+                                </span>
+                            </div>
+
                         </div>
-                    </div>
+
+                    <?php endforeach; ?>
+
+                    <?php if (empty($notificacoes)): ?>
+                        <p>Nenhuma notificação encontrada.</p>
+                    <?php endif; ?>
 
                 </div>
 
@@ -74,6 +102,11 @@ include './../../components/head/head2.php';
 
                 <div class="header-detalhes">
                     <h3>Detalhes</h3>
+
+                    <a href="chat-mod.php" class="btn-chat">
+                        <i class="fas fa-comments"></i>
+                        Conversar com administrador
+                    </a>
                 </div>
 
                 <div class="conteudo-detalhes">
@@ -107,5 +140,5 @@ include './../../components/head/head2.php';
     </div>
 
     <script src="./../../assets/js/mod/not.js" defer></script>
-    
+
 </body>

@@ -1,7 +1,9 @@
 <?php
 session_start();
+
+$_SESSION = [];
+
 session_destroy();
 
-// opcional: limpar também localStorage (via JS depois)
-header("Location: ./loginAdm.php");
+header("Location: ../user/login.php");
 exit;

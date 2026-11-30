@@ -257,9 +257,30 @@ try {
         ':foto_perfil' => $caminhoFoto
     ]);
 
+    // Cria notificação para administradores e moderadores
+    try {
+
+        $sqlNotificacao = "INSERT INTO notificacoes
+        (id_usuario_destino, titulo, mensagem, tipo)
+        SELECT
+            id_usuario,
+            'Novo usuário cadastrado',
+            :mensagem,
+            'Usuários'
+        FROM usuarios
+        WHERE tipo_usuario IN ('adm', 'mod')";
+
+        $notificacao = $conexao->prepare($sqlNotificacao);
+
+        $notificacao->execute([
+            ':mensagem' => $nome . ' entrou na plataforma.'
+        ]);
+    } catch (PDOException $erroNotificacao) {
+        error_log('Erro ao criar notificação: ' . $erroNotificacao->getMessage());
+    }
+
     header('Location: /ConectaPet/app/Views/pages/user/cadastro2.php');
     exit;
-    
 } catch (PDOException $erro) {
 
     // Remove a foto caso o cadastro falhe

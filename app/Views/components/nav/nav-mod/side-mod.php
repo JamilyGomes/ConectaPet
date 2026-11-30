@@ -24,7 +24,7 @@ $totalNotificacoes = 3; // exemplo
                 <i class="fas fa-paw"></i> Animais
             </a>
         </li>
-        
+
         <li class="<?= $currentPage == 'solicitacoes.php' ? 'active' : '' ?>">
             <a href="./solicitacoes.php">
                 <i class="fas fa-chart-bar"></i> Solicitações
@@ -43,7 +43,7 @@ $totalNotificacoes = 3; // exemplo
             <a href="./not-mod.php">
                 <i class="fas fa-bell"></i> Notificações
 
-                <?php if($totalNotificacoes > 0): ?>
+                <?php if ($totalNotificacoes > 0): ?>
                     <span class="badge"><?= $totalNotificacoes ?></span>
                 <?php endif; ?>
             </a>
@@ -52,6 +52,12 @@ $totalNotificacoes = 3; // exemplo
         <li class="<?= $currentPage == 'perfil-mod.php' ? 'active' : '' ?>">
             <a href="./perfil-mod.php">
                 <i class="fas fa-user"></i> Perfil
+            </a>
+        </li>
+
+        <li class="<?= $currentPage == 'chat-mod.php' ? 'active' : '' ?>">
+            <a href="./chat-mod.php">
+                <i class="fas fa-comments"></i> Chat com administrador
             </a>
         </li>
 

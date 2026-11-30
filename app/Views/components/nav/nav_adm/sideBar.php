@@ -36,9 +36,15 @@ $totalNotificacoes = 3; // exemplo
             <a href="./not_adm.php">
                 <i class="fas fa-bell"></i> Notificações
 
-                <?php if($totalNotificacoes > 0): ?>
+                <?php if ($totalNotificacoes > 0): ?>
                     <span class="badge"><?= $totalNotificacoes ?></span>
                 <?php endif; ?>
+            </a>
+        </li>
+
+        <li class="<?= $currentPage == 'chat-adm.php' ? 'active' : '' ?>">
+            <a href="./chat-adm.php">
+                <i class="fas fa-comments"></i> Chat com moderadores
             </a>
         </li>
 
