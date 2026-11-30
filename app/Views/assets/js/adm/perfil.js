@@ -16,116 +16,180 @@ document.addEventListener("DOMContentLoaded", function () {
     const perfilTelefone = document.getElementById("perfilTelefone");
     const perfilEmail = document.getElementById("perfilEmail");
 
-    const inputFoto = document.getElementById("editFoto");
+    const inputFoto = document.getElementById("inputFoto");
     const previewFoto = document.getElementById("previewFoto");
+
+    let fotoOriginal = previewFoto.src;
+
 
     // ABRIR MODAL
     abrirEditar.addEventListener("click", function () {
+
         modalEditar.style.display = "flex";
 
         nome.value = perfilNome.textContent.trim();
         telefone.value = perfilTelefone.textContent.trim();
         email.value = perfilEmail.textContent.trim();
+
+        senha.value = "";
+        confirmarSenha.value = "";
+
+        inputFoto.value = "";
+
+        fotoOriginal = previewFoto.src;
+
     });
+
 
     // FECHAR MODAL
-    fecharEditar.addEventListener("click", function () {
+    function fecharModal() {
+
         modalEditar.style.display = "none";
-    });
+
+        previewFoto.src = fotoOriginal;
+
+        inputFoto.value = "";
+
+        formEditarPerfil.reset();
+
+    }
+
+    fecharEditar.addEventListener("click", fecharModal);
 
     modalEditar.addEventListener("click", function (e) {
+
         if (e.target === modalEditar) {
-            modalEditar.style.display = "none";
+            fecharModal();
         }
+
     });
+
 
     // MÁSCARA DO TELEFONE
     telefone.addEventListener("input", function () {
+
         let valor = this.value.replace(/\D/g, "").substring(0, 11);
 
         if (valor.length > 10) {
-            valor = valor.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+            valor = valor.replace(
+                /^(\d{2})(\d{5})(\d{4})$/,
+                "($1) $2-$3"
+            );
         } else if (valor.length > 6) {
-            valor = valor.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
+            valor = valor.replace(
+                /^(\d{2})(\d{4})(\d{0,4})$/,
+                "($1) $2-$3"
+            );
         } else if (valor.length > 2) {
-            valor = valor.replace(/^(\d{2})(\d+)$/, "($1) $2");
+            valor = valor.replace(
+                /^(\d{2})(\d+)$/,
+                "($1) $2"
+            );
         } else if (valor.length > 0) {
             valor = "(" + valor;
         }
 
         this.value = valor;
+
     });
+
 
     // MOSTRAR E OCULTAR SENHA
     window.toggleSenha = function (id, icone) {
+
         const input = document.getElementById(id);
 
         if (input.type === "password") {
+
             input.type = "text";
             icone.textContent = "visibility_off";
+
         } else {
+
             input.type = "password";
             icone.textContent = "visibility";
+
         }
+
     };
 
 
-    // VISUALIZAR E SALVAR FOTO
-    inputFoto.addEventListener("change", async function () {
 
-        const arquivo = this.files[0];
+// ALTERAR FOTO DIRETAMENTE PELA CÂMERA
+inputFoto.addEventListener("change", async function () {
 
-        if (!arquivo) return;
+    const arquivo = this.files[0];
 
-        if (!arquivo.type.startsWith("image/")) {
-            alert("Selecione uma imagem.");
-            this.value = "";
+    if (!arquivo) return;
+
+    if (!arquivo.type.startsWith("image/")) {
+        alert("Selecione uma imagem válida.");
+        this.value = "";
+        return;
+    }
+
+    if (arquivo.size > 3 * 1024 * 1024) {
+        alert("A foto deve ter no máximo 3 MB.");
+        this.value = "";
+        return;
+    }
+
+    const dados = new FormData();
+    dados.append("foto", arquivo);
+
+    try {
+
+        const resposta = await fetch(
+            "../../../../verificacoes/user/atualizar-perfil.php",
+            {
+                method: "POST",
+                body: dados
+            }
+        );
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok || !resultado.sucesso) {
+            alert(resultado.erro || "Erro ao atualizar foto.");
             return;
         }
 
-        const dados = new FormData();
-        dados.append("foto", arquivo);
+        previewFoto.src =
+            "/ConectaPet/" + resultado.usuario.foto + "?t=" + Date.now();
 
-        try {
-            const resposta = await fetch("../../../../verificacoes/user/atualizar-perfil.php", {
-                method: "POST",
-                body: dados
-            });
+        alert("Foto de perfil atualizada!");
 
-            const resultado = await resposta.json();
+    } catch (erro) {
 
-            if (!resposta.ok || !resultado.sucesso) {
-                alert(resultado.erro || "Erro ao atualizar foto.");
-                return;
-            }
+        console.error(erro);
+        alert("Erro ao salvar a foto.");
 
-            const caminho = "../../../../" + resultado.usuario.foto;
+    } finally {
+        this.value = "";
+    }
 
-            previewFoto.src = caminho + "?t=" + Date.now();
+});
 
-            alert("Foto de perfil atualizada!");
 
-        } catch (erro) {
-            console.error(erro);
-            alert("Erro ao salvar a foto.");
-        }
-    });
-
-    
-    // SALVAR NO BANCO
+    // SALVAR PERFIL NO BANCO
     formEditarPerfil.addEventListener("submit", async function (e) {
+
         e.preventDefault();
 
         if (senha.value !== confirmarSenha.value) {
+
             alert("As senhas não coincidem.");
+
             return;
+
         }
 
         const dados = new FormData();
 
-        dados.append("nome", nome.value);
-        dados.append("telefone", telefone.value);
-        dados.append("email", email.value);
+        dados.append("nome", nome.value.trim());
+        dados.append("telefone", telefone.value.trim());
+        dados.append("email", email.value.trim());
+
         dados.append("senha", senha.value);
         dados.append("confirmarSenha", confirmarSenha.value);
 
@@ -133,36 +197,68 @@ document.addEventListener("DOMContentLoaded", function () {
             dados.append("foto", inputFoto.files[0]);
         }
 
+        const botaoSalvar = formEditarPerfil.querySelector(
+            'button[type="submit"]'
+        );
+
+        botaoSalvar.disabled = true;
+        botaoSalvar.textContent = "Salvando...";
+
         try {
-            const resposta = await fetch("../../../../verificacoes/user/atualizar-perfil.php", {
-                method: "POST",
-                body: dados
-            });
+
+            const resposta = await fetch(
+                "../../../../verificacoes/user/atualizar-perfil.php",
+                {
+                    method: "POST",
+                    body: dados
+                }
+            );
 
             const resultado = await resposta.json();
 
             if (!resposta.ok || !resultado.sucesso) {
+
                 alert(resultado.erro || "Erro ao atualizar perfil.");
+
                 return;
+
             }
 
+            // Atualiza os dados exibidos na página
             perfilNome.textContent = resultado.usuario.nome;
             perfilTelefone.textContent = resultado.usuario.telefone;
             perfilEmail.textContent = resultado.usuario.email;
 
+            // Atualiza a foto
             if (resultado.usuario.foto) {
-                previewFoto.src = "../../../../" + resultado.usuario.foto;
+
+                const caminho = "/ConectaPet/" + resultado.usuario.foto;
+
+                previewFoto.src = caminho + "?t=" + Date.now();
+
+                fotoOriginal = previewFoto.src;
+
             }
 
             modalEditar.style.display = "none";
 
             alert(resultado.mensagem);
+
             location.reload();
 
         } catch (erro) {
-            console.error(erro);
+
+            console.error("Erro ao atualizar perfil:", erro);
+
             alert("Erro ao comunicar com o servidor.");
+
+        } finally {
+
+            botaoSalvar.disabled = false;
+            botaoSalvar.innerHTML = "Salvar 🐾";
+
         }
+
     });
 
 });

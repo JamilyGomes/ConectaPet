@@ -1,27 +1,55 @@
 <?php
-// Simulação de dados (depois você pode puxar do banco)
-$usuario = [
-    "nome" => "Rafael Oliveira",
-    "email" => "exemplo@gmail.com",
-    "cpf" => "987.***.***-22",
-    "senha" => "******",
-    "endereco" => "Rua dos Ipês, 145 - Monte Castelo",
-    "telefone" => "(67) 91876542",
-    "foto" => "img/user.jpg"
-];
+session_start();
 
-$posts = [
-    "total" => 48,
-    "aprovados" => 36,
-    "rejeitados" => 12,
-    "tempo" => "2h 36min"
-];
-?>
+if (
+    !isset($_SESSION['id_usuario']) ||
+    $_SESSION['tipo_usuario'] !== 'adm'
+) {
+    header('Location: ../user/login.php');
+    exit;
+}
 
-<?php
+require_once __DIR__ . '/../../../../config/conexao.php';
+
+$idUsuario = $_SESSION['id_usuario'];
+
+// Busca os dados do administrador logado
+$sql = "SELECT
+            nome,
+            email,
+            cpf,
+            telefone,
+            foto_perfil
+        FROM usuarios
+        WHERE id_usuario = :id_usuario
+        AND tipo_usuario = 'adm'";
+
+$consulta = $conexao->prepare($sql);
+$consulta->execute([':id_usuario' => $idUsuario]);
+
+$usuario = $consulta->fetch(PDO::FETCH_ASSOC);
+
+if (!$usuario) {
+    session_destroy();
+    header('Location: ../user/login.php');
+    exit;
+}
+
+// Busca os números reais de publicações
+$sqlPosts = "SELECT
+                COUNT(*) AS total,
+                COUNT(*) FILTER (WHERE status = 'Aprovado') AS aprovados,
+                COUNT(*) FILTER (WHERE status = 'Recusado') AS rejeitados
+             FROM animais";
+
+$consultaPosts = $conexao->query($sqlPosts);
+$posts = $consultaPosts->fetch(PDO::FETCH_ASSOC);
+$posts['tempo'] = '—';
+
 $titulo = "Perfil adm";
 include './../../components/head/head2.php';
 ?>
+
 
 <body>
     <?php include './../../components/nav/nav_adm/sideBar.php'; ?>
@@ -53,7 +81,9 @@ include './../../components/head/head2.php';
                     <div class="foto-perfil">
 
                         <img
-                            src="./../../assets/img/adm-foto.jpg"
+                            src="<?= !empty($usuario['foto_perfil'])
+                                        ? '/ConectaPet/' . htmlspecialchars($usuario['foto_perfil'])
+                                        : './../../assets/img/adm-foto.jpg' ?>"
                             class="foto-adm"
                             id="previewFoto"
                             alt="Foto do administrador">
@@ -84,22 +114,19 @@ include './../../components/head/head2.php';
 
                         <p>
                             <strong>CPF:</strong>
-                            <?= $usuario['cpf'] ?>
-                        </p>
-
-                        <p>
-                            <strong>Senha:</strong>
-                            <?= $usuario['senha'] ?>
+                            <?= htmlspecialchars($usuario['cpf']) ?>
                         </p>
 
                         <p>
                             <strong>Endereço:</strong>
-                            <span id="perfilEndereco"><?= htmlspecialchars($usuario['endereco']) ?></span>
+                            Não informado
                         </p>
 
                         <p>
                             <strong>Telefone:</strong>
-                            <span id="perfilTelefone"><?= htmlspecialchars($usuario['telefone']) ?></span>
+                            <span id="perfilTelefone">
+                                <?= htmlspecialchars($usuario['telefone'] ?? '') ?>
+                            </span>
                         </p>
 
                     </div>
@@ -150,14 +177,6 @@ include './../../components/head/head2.php';
 
             <h3>Editar Perfil</h3>
 
-            <div class="editar-foto-modal">
-                <label for="editFoto">Alterar foto do perfil</label>
-                <input
-                    type="file"
-                    id="editFoto"
-                    accept="image/*">
-            </div>
-
             <form id="formEditarPerfil">
 
                 <label>Nome</label>
@@ -190,8 +209,9 @@ include './../../components/head/head2.php';
                 <input
                     type="text"
                     id="editEndereco"
-                    value="<?= htmlspecialchars($usuario['endereco']) ?>"
-                    required>
+                    value=""
+                    placeholder="Endereço não cadastrado"
+                    disabled>
 
                 <label for="senha">Senha</label>
 
