@@ -9,7 +9,7 @@ if (graficoBarras) {
         data: {
             labels: ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"],
             datasets: [{
-                data: [20, 65, 30, 85, 50, 15, 60],
+                data: window.dadosSolicitacoesSemana,
             }]
         },
         options: {
@@ -25,7 +25,7 @@ if (graficoBarras) {
 }
 
 
-// grafico circular 
+// gráfico circular
 
 const graficoPizza = document.getElementById("graficoPizza");
 
@@ -33,10 +33,21 @@ if (graficoPizza) {
     new Chart(graficoPizza, {
         type: "doughnut",
         data: {
-            labels: ["Concluídas", "Disponíveis", "Pendentes"],
+            labels: ["Aprovadas", "Recusadas", "Pendentes"],
             datasets: [{
-                data: [40, 30, 30],
+                data: window.dadosSolicitacoesStatus,
+                borderWidth: 2
             }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "bottom"
+                }
+            }
         }
     });
 }
