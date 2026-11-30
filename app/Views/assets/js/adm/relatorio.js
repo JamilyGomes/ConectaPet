@@ -15,13 +15,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const csv = document.getElementById("csvCheck").checked;
 
         if (csv) {
-            alert("Exportando relatório em CSV...");
-            // Aqui depois ligar no backend PHP
+            window.location.href = "../../../../verificacoes/adm/exportar-relatorio.php";
         } else {
             alert("Selecione um formato de exportação!");
+            return;
         }
 
         fecharModal();
     };
-
 });

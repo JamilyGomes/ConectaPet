@@ -1,4 +1,17 @@
 <?php
+session_start();
+
+require_once __DIR__ . '/../../../../config/conexao.php';
+
+// Somente administradores podem acessar
+if (
+    !isset($_SESSION['id_usuario']) ||
+    $_SESSION['tipo_usuario'] !== 'adm'
+) {
+    header('Location: ../user/login.php');
+    exit;
+}
+
 $titulo = "Relatorio";
 include './../../components/head/head2.php';
 ?>
@@ -8,11 +21,58 @@ include './../../components/head/head2.php';
     <?php include './../../components/nav/nav_adm/sideBar.php'; ?>
 
     <?php
-    // futuramente você pode puxar esses dados do banco
-    $acessos = "23.450K";
-    $adocoes = 45;
-    $animais = 35;
-    $pendentes = 10;
+    // Busca a quantidade de adoções concluídas
+    $sqlAdocoes = "SELECT COUNT(*) FROM animais WHERE status = 'Adotado'";
+    $adocoes = $conexao->query($sqlAdocoes)->fetchColumn();
+
+    // Busca animais disponíveis para adoção
+    $sqlAnimais = "SELECT COUNT(*) FROM animais WHERE status = 'Aprovado'";
+    $animais = $conexao->query($sqlAnimais)->fetchColumn();
+
+    // Busca publicações pendentes
+    $sqlPendentes = "SELECT COUNT(*) FROM animais WHERE status = 'Pendente'";
+    $pendentes = $conexao->query($sqlPendentes)->fetchColumn();
+
+    // Busca a quantidade de usuários cadastrados
+    $sqlUsuarios = "SELECT COUNT(*) FROM usuarios WHERE tipo_usuario = 'user'";
+    $usuarios = $conexao->query($sqlUsuarios)->fetchColumn();
+
+    // Busca as publicações cadastradas na semana atual
+    $sqlPublicacoes = "SELECT
+                       EXTRACT(DOW FROM data_cadastro) AS dia,
+                       COUNT(*) AS total
+                   FROM animais
+                   WHERE data_cadastro >= DATE_TRUNC('week', CURRENT_DATE)
+                     AND data_cadastro < DATE_TRUNC('week', CURRENT_DATE) + INTERVAL '7 days'
+                   GROUP BY EXTRACT(DOW FROM data_cadastro)";
+
+    $consultaPublicacoes = $conexao->query($sqlPublicacoes);
+
+    $publicacoesSemana = array_fill(0, 7, 0);
+
+    while ($linha = $consultaPublicacoes->fetch(PDO::FETCH_ASSOC)) {
+        $publicacoesSemana[(int) $linha['dia']] = (int) $linha['total'];
+    }
+
+    // Total de publicações aprovadas
+    $sqlPublicacoesAprovadas = "SELECT COUNT(*) FROM animais WHERE status = 'Aprovado'";
+    $publicacoesAprovadas = $conexao->query($sqlPublicacoesAprovadas)->fetchColumn();
+
+    // Busca a quantidade de mensagens de contato recebidas
+    $sqlMensagens = "SELECT COUNT(*) FROM mensagens_contato";
+    $mensagens = $conexao->query($sqlMensagens)->fetchColumn();
+
+    // Busca a quantidade de publicações recusadas
+    $sqlRejeitadas = "SELECT COUNT(*) FROM animais WHERE status = 'Recusado'";
+    $rejeitadas = $conexao->query($sqlRejeitadas)->fetchColumn();
+
+    // Define o maior valor para dimensionar as barras
+    $maiorInteracao = max(
+        (int) $usuarios,
+        (int) $mensagens,
+        (int) $rejeitadas,
+        (int) $adocoes
+    );
     ?>
 
 
@@ -50,29 +110,11 @@ include './../../components/head/head2.php';
 
                 <h4>Quantidade de acessos ao site</h4>
 
-                <h2><?= $acessos ?></h2>
-
+                <h2>Não registrado</h2>
 
                 <div class="relatorio-dados-acesso">
-
-                    <div>
-                        Feminino
-                        <strong>30%</strong>
-                    </div>
-
-                    <div>
-                        Masculino
-                        <strong>20%</strong>
-                    </div>
-
-                    <div>
-                        Outros
-                        <strong>50%</strong>
-                    </div>
-
-
+                    <p>O sistema ainda não possui registro de visitas.</p>
                 </div>
-
 
             </div>
 
@@ -89,13 +131,11 @@ include './../../components/head/head2.php';
 
                 <ul class="relatorio-legenda">
 
-                    <li>Adoções concluídas - <?= $adocoes ?>%</li>
+                    <li>Adoções concluídas - <?= $adocoes ?></li>
 
-                    <li>Animais disponíveis - <?= $animais ?>%</li>
+                    <li>Animais disponíveis - <?= $animais ?></li>
 
-                    <li>Publicações pendentes - <?= $pendentes ?>%</li>
-
-                    <li>Acessos ao site - 15%</li>
+                    <li>Publicações pendentes - <?= $pendentes ?></li>
 
                 </ul>
 
@@ -112,13 +152,22 @@ include './../../components/head/head2.php';
 
                 <div class="relatorio-grafico-barras">
 
-                    <div class="bar" style="height: 30%"></div>
-                    <div class="bar" style="height: 60%"></div>
-                    <div class="bar" style="height: 45%"></div>
-                    <div class="bar" style="height: 80%"></div>
-                    <div class="bar" style="height: 55%"></div>
-                    <div class="bar" style="height: 70%"></div>
-                    <div class="bar" style="height: 40%"></div>
+                    <?php
+                    $maiorPublicacao = max($publicacoesSemana);
+
+                    foreach ($publicacoesSemana as $total):
+                        $altura = $maiorPublicacao > 0
+                            ? ($total / $maiorPublicacao) * 100
+                            : 0;
+                    ?>
+
+                        <div
+                            class="bar"
+                            style="height: <?= $altura ?>%"
+                            title="<?= $total ?> publicações">
+                        </div>
+
+                    <?php endforeach; ?>
 
                 </div>
 
@@ -134,43 +183,36 @@ include './../../components/head/head2.php';
 
 
                 <p>
-                    Publicações concluídas: 87
+                    Publicações aprovadas: <?= $publicacoesAprovadas ?>
                 </p>
 
 
             </div>
+            
             <!-- USUARIOS -->
-
             <div class="relatorio-card">
 
                 <h4>Interação dos usuários</h4>
 
-
-                <p>Novos usuários cadastrados 56%</p>
+                <p>Usuários cadastrados: <?= $usuarios ?></p>
                 <div class="relatorio-linha">
-                    <span style="width:56%"></span>
+                    <span style="width: <?= $maiorInteracao > 0 ? ($usuarios / $maiorInteracao) * 100 : 0 ?>%"></span>
                 </div>
 
-
-                <p>Mensagens enviadas 40%</p>
+                <p>Mensagens recebidas: <?= $mensagens ?></p>
                 <div class="relatorio-linha">
-                    <span style="width:40%"></span>
+                    <span style="width: <?= $maiorInteracao > 0 ? ($mensagens / $maiorInteracao) * 100 : 0 ?>%"></span>
                 </div>
 
-
-
-                <p>Publicações rejeitadas 20%</p>
+                <p>Publicações recusadas: <?= $rejeitadas ?></p>
                 <div class="relatorio-linha">
-                    <span style="width:20%"></span>
+                    <span style="width: <?= $maiorInteracao > 0 ? ($rejeitadas / $maiorInteracao) * 100 : 0 ?>%"></span>
                 </div>
 
-
-
-                <p>Adoções sucesso 72%</p>
+                <p>Adoções realizadas: <?= $adocoes ?></p>
                 <div class="relatorio-linha">
-                    <span style="width:72%"></span>
+                    <span style="width: <?= $maiorInteracao > 0 ? ($adocoes / $maiorInteracao) * 100 : 0 ?>%"></span>
                 </div>
-
 
             </div>
 
